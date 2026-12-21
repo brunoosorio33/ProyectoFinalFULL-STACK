@@ -1,9 +1,11 @@
+
 import type { Product } from "../types/product.types";
 
 interface ProductCardProps {
   product: Product;
   isSelected: boolean;
   isMutating: boolean;
+  canManage: boolean;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
@@ -12,6 +14,7 @@ export const ProductCard = ({
   product,
   isSelected,
   isMutating,
+  canManage,
   onEdit,
   onDelete,
 }: ProductCardProps) => {
@@ -61,21 +64,23 @@ export const ProductCard = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={isMutating}
-            onClick={() => onEdit(product)} className="cursor-pointer rounded-lg border border-[#d8c9b8] px-3 py-1.5 text-xs font-semibold text-[#594333] transition hover:bg-[#f3ede6] disabled:opacity-50">
-            Editar
-          </button>
+        {canManage && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={isMutating}
+              onClick={() => onEdit(product)} className="cursor-pointer rounded-lg border border-[#d8c9b8] px-3 py-1.5 text-xs font-semibold text-[#594333] transition hover:bg-[#f3ede6] disabled:opacity-50">
+              Editar
+            </button>
 
-          <button
-            type="button"
-            disabled={isMutating}
-            onClick={() => onDelete(product)} className="cursor-pointer rounded-lg bg-[#f5e5e1] px-3 py-1.5 text-xs font-semibold text-[#985747] transition hover:bg-[#eed6cf] disabled:opacity-50">
-            Eliminar
-          </button>
-        </div>
+            <button
+              type="button"
+              disabled={isMutating}
+              onClick={() => onDelete(product)} className="cursor-pointer rounded-lg bg-[#f5e5e1] px-3 py-1.5 text-xs font-semibold text-[#985747] transition hover:bg-[#eed6cf] disabled:opacity-50">
+              Eliminar
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );

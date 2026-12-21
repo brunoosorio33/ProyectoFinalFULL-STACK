@@ -8,6 +8,7 @@ interface ProductListProps {
   selectedProductId: string | null;
   isLoading: boolean;
   isMutating: boolean;
+  canManage: boolean;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
@@ -17,6 +18,7 @@ export const ProductList = ({
   selectedProductId,
   isLoading,
   isMutating,
+  canManage,
   onEdit,
   onDelete,
 }: ProductListProps) => {
@@ -28,7 +30,7 @@ export const ProductList = ({
     return (
       <div className="rounded-2xl border border-dashed border-[#d8c9b8] bg-[#fffdf9] p-12 text-center">
         <p className="text-base font-semibold text-[#3d2b20]">No hay cafés registrados</p>
-        <p className="mt-1 text-sm text-[#8b7767]">Utiliza el formulario para añadir el primer café al inventario.</p>
+        <p className="mt-1 text-sm text-[#8b7767]">No hay productos disponibles en este momento.</p>
       </div>
     );
   }
@@ -41,6 +43,7 @@ export const ProductList = ({
           product={product}
           isSelected={product._id === selectedProductId}
           isMutating={isMutating}
+          canManage={canManage}
           onEdit={onEdit}
           onDelete={onDelete}
         />
