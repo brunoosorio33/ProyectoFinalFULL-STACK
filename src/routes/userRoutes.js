@@ -1,22 +1,29 @@
 import express from "express";
 
+import authMiddleware from "../middlewares/authMiddleware.js";
+import adminMiddleware from "../middlewares/adminMiddleware.js";
+
 import {
-getAllUsers,
-getUserById,
-createUser,
-updateUser,
-deleteUser,
+    getAllUsers,
+    getUserById,
+    createUser,
+    updateUser,
+    deleteUser,
 } from "../controllers/userController.js";
 
 const router = express.Router();
 
-// Al montarse en /api/users, "/" corresponde a /api/users y "/:id"
-// captura el identificador del usuario enviado en la URL.
-router.get("/", getAllUsers);
-router.get("/:id", getUserById);
-router.post("/", createUser);
-router.put("/:id", updateUser);
-router.delete("/:id", deleteUser);
+// Todas las rutas requieren autenticación
+router.use(authMiddleware);
 
-// Exportación por defecto para utilizar este router desde index.js.
+// Solo administradores
+router.get("/", adminMiddleware, getAllUsers);
+router.post("/", adminMiddleware, createUser);
+router.delete("/:id", adminMiddleware, deleteUser);
+
+// Administradores y clientes
+// El controlador comprobará los permisos correspondientes
+router.get("/:id", getUserById);
+router.put("/:id", updateUser);
+
 export default router;

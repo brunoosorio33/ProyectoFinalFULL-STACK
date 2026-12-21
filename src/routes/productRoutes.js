@@ -1,21 +1,26 @@
+
 import express from "express";
+
 import {
-getAllProducts,
-getProductById,
-createProduct,
-updateProduct,
-deleteProduct,
+    getAllProducts,
+    getProductById,
+    createProduct,
+    updateProduct,
+    deleteProduct,
 } from "../controllers/productController.js";
+
+import authMiddleware from "../middlewares/authMiddleware.js";
+import adminMiddleware from "../middlewares/adminMiddleware.js";
 
 const router = express.Router();
 
-// Al montarse en /api/products, "/" corresponde a /api/products y "/:id"
-// captura el identificador enviado en la URL.
+// Consultas públicas
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
-router.post("/", createProduct);
-router.put("/:id", updateProduct);
-router.delete("/:id", deleteProduct);
 
-// Exportación por defecto: el archivo principal importa este router y lo monta en /api/products.
+// CRUD protegido: solo administradores
+router.post("/", authMiddleware, adminMiddleware, createProduct);
+router.put("/:id", authMiddleware, adminMiddleware, updateProduct);
+router.delete("/:id", authMiddleware, adminMiddleware, deleteProduct);
+
 export default router;
