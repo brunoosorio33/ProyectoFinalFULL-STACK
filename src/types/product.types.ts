@@ -4,6 +4,7 @@ export interface Product {
   id: string;
   nombre: string;
   descripcion: string;
+  imagen: string;
   precio: number;
   origen: string;
   tipo_tueste: "claro" | "medio" | "oscuro";

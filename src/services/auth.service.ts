@@ -1,10 +1,9 @@
+import { API_AUTH_URL } from "../data/productFormConfig";
 
 import type {
   AuthCredentials,
   AuthResponse,
 } from "../types/auth.types";
-
-const API_AUTH_URL = import.meta.env.VITE_AUTH_URL;
 
 const handleResponse = async (
   response: Response,

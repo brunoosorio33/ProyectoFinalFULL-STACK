@@ -1,6 +1,7 @@
 
 import mongoose from "mongoose";
 
+
 const productSchema = new mongoose.Schema(
   {
     _id: {
@@ -25,7 +26,11 @@ const productSchema = new mongoose.Schema(
       required: [true, "La descripción es obligatoria"],
       trim: true,
     },
-
+    imagen: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     precio: {
       type: Number,
       required: [true, "El precio es obligatorio"],

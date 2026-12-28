@@ -108,6 +108,7 @@ const createProduct = async (req, res, next) => {
     const allowedFields = [
       "nombre",
       "descripcion",
+      "imagen",
       "precio",
       "origen",
       "tipo_tueste",
@@ -151,6 +152,7 @@ const updateProduct = async (req, res, next) => {
     const allowedFields = [
       "nombre",
       "descripcion",
+      "imagen",
       "precio",
       "origen",
       "tipo_tueste",

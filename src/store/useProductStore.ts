@@ -1,6 +1,6 @@
-
 import { create } from "zustand";
 import { productService } from "../services/product.service";
+import { useAuthStore } from "./useAuthStore";
 import type { ProductStore } from "../types/product.types";
 
 const getErrorMessage = (error: unknown): string => {
@@ -13,6 +13,16 @@ const getErrorMessage = (error: unknown): string => {
   }
 
   return "Ocurrió un error inesperado al comunicarse con el servidor";
+};
+
+const getAuthToken = (): string => {
+  const token = useAuthStore.getState().token;
+
+  if (!token) {
+    throw new Error("Debes iniciar sesión para realizar esta operación.");
+  }
+
+  return token;
 };
 
 export const useProductStore = create<ProductStore>()((set) => ({
@@ -37,7 +47,8 @@ export const useProductStore = create<ProductStore>()((set) => ({
     set({ isMutating: true, error: null });
 
     try {
-      const created = await productService.create(payload);
+      const token = getAuthToken();
+      const created = await productService.create(payload, token);
 
       set((state) => ({
         products: [created, ...state.products],
@@ -55,7 +66,8 @@ export const useProductStore = create<ProductStore>()((set) => ({
     set({ isMutating: true, error: null });
 
     try {
-      const updated = await productService.update(id, payload);
+      const token = getAuthToken();
+      const updated = await productService.update(id, payload, token);
 
       set((state) => ({
         products: state.products.map((item) =>
@@ -76,7 +88,8 @@ export const useProductStore = create<ProductStore>()((set) => ({
     set({ isMutating: true, error: null });
 
     try {
-      await productService.remove(id);
+      const token = getAuthToken();
+      await productService.remove(id, token);
 
       set((state) => ({
         products: state.products.filter((item) => item._id !== id),

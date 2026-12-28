@@ -2,17 +2,22 @@
 import * as Yup from "yup";
 import type { ProductFormValues } from "../types/product.types";
 
+// URLs de la API
 export const API_PRODUCTS_URL = import.meta.env.VITE_PRODUCTS_URL;
+export const API_AUTH_URL = import.meta.env.VITE_AUTH_URL;
 
+// Tipos de tueste
 export const ROAST_TYPES = [
   "claro",
   "medio",
   "oscuro",
 ] as const;
 
+// Valores iniciales del formulario
 export const INITIAL_PRODUCT_VALUES: ProductFormValues = {
   nombre: "",
   descripcion: "",
+  imagen: "",
   precio: 0,
   origen: "",
   tipo_tueste: "medio",
@@ -22,6 +27,7 @@ export const INITIAL_PRODUCT_VALUES: ProductFormValues = {
   disponible: true,
 };
 
+// Validaciones del producto
 export const productValidationSchema = Yup.object({
   nombre: Yup.string()
     .trim()
@@ -34,6 +40,10 @@ export const productValidationSchema = Yup.object({
     .min(10, "La descripción debe tener al menos 10 caracteres")
     .max(300, "La descripción no puede superar los 300 caracteres")
     .required("La descripción es obligatoria"),
+
+  imagen: Yup.string()
+    .url("La imagen debe tener una URL válida")
+    .default(""),
 
   precio: Yup.number()
     .typeError("Introduce un precio válido")
