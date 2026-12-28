@@ -17,6 +17,7 @@ const app = express();
 app.use(
   cors({
     origin: [
+      "https://pec-04-proyecto.vercel.app",
       "https://pecproyecto.vercel.app",
       "http://localhost:5173",
     ],
