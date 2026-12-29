@@ -19,8 +19,10 @@ app.use(
     origin: [
       "https://pec-04-proyecto.vercel.app",
       "https://pecproyecto.vercel.app",
+      "https://crud-pec.vercel.app",
       "http://localhost:5173",
     ],
+    credentials: true,
   })
 );
 
