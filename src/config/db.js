@@ -2,23 +2,36 @@
 import mongoose from "mongoose";
 
 const connectDB = async () => {
-try {
-    if (mongoose.connection.readyState === 1) {
-    return;
+  try {
+    // Comprobar que existe la variable de entorno
+    const mongoURI = process.env.MONGODB_URI;
+
+    if (!mongoURI) {
+      throw new Error(
+        "La variable MONGODB_URI no está configurada."
+      );
     }
-    const conn = await mongoose.connect(process.env.MONGODB_URI);
+
+    // Reutilizar conexión existente
+    if (mongoose.connection.readyState === 1) {
+      console.log("MongoDB ya está conectado.");
+      return;
+    }
+
+    console.log("Iniciando conexión con MongoDB Atlas...");
+
+    const conn = await mongoose.connect(mongoURI, {
+      serverSelectionTimeoutMS: 10000,
+    });
 
     console.log(
-    `MongoDB Atlas conectado en: ${conn.connection.host}`
+      `MongoDB conectado correctamente: ${conn.connection.host}`
     );
 
-} catch (error) {
-    console.error(
-    `Error de conexión a MongoDB: ${error.message}`
-    );
-
+  } catch (error) {
+    console.error("ERROR MONGODB:", error);
     throw error;
-}
+  }
 };
 
 export default connectDB;
