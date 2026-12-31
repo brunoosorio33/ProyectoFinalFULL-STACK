@@ -52,13 +52,33 @@ export const useProductsManager = () => {
     setFeedback(null);
 
     if (selectedProduct) {
-      const updated = await updateProduct(selectedProduct._id, values);
+      console.log("Producto seleccionado para editar:", {
+        nombre: selectedProduct.nombre,
+        id: selectedProduct.id,
+        _id: selectedProduct._id,
+        productoCompleto: selectedProduct,
+      });
+
+      // Acepta identificadores de texto, UUID y ObjectId.
+      const productId = selectedProduct._id?.trim();
+
+      if (!productId) {
+        setFeedback({
+          type: "error",
+          text: "Este producto no tiene un identificador válido. No se pueden guardar los cambios.",
+        });
+
+        return false;
+      }
+
+      const updated = await updateProduct(productId, values);
 
       if (updated) {
         setFeedback({
           type: "success",
           text: `Café "${values.nombre}" actualizado correctamente`,
         });
+
         setSelectedProduct(null);
       }
 
@@ -78,6 +98,13 @@ export const useProductsManager = () => {
   };
 
   const handleEditProduct = (product: Product) => {
+    console.log("Producto recibido desde ProductCard:", {
+      nombre: product.nombre,
+      id: product.id,
+      _id: product._id,
+      productoCompleto: product,
+    });
+
     setFeedback(null);
     setSelectedProduct(product);
   };
@@ -93,7 +120,18 @@ export const useProductsManager = () => {
 
     if (!confirmed) return;
 
-    const deleted = await deleteProduct(product._id);
+    const productId = product._id?.trim();
+
+    if (!productId) {
+      setFeedback({
+        type: "error",
+        text: "Este producto no tiene un identificador válido y no se puede eliminar.",
+      });
+
+      return;
+    }
+
+    const deleted = await deleteProduct(productId);
 
     if (deleted) {
       setFeedback({

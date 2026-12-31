@@ -18,10 +18,7 @@ const getAllProducts = async (req, res, next) => {
     const filters = {};
 
     for (const [field, value] of Object.entries(req.query)) {
-      // Ignore Vercel internal routing parameter.
-      if (field === "...path") {
-        continue;
-      }
+      if (field === "...path") continue;
 
       if (!allowedFilters[field]) {
         return res.status(400).json({
@@ -85,7 +82,9 @@ const getAllProducts = async (req, res, next) => {
 
 const getProductById = async (req, res, next) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findOne({
+      _id: req.params.id,
+    });
 
     if (!product) {
       return res.status(404).json({
@@ -177,8 +176,8 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    const updatedProduct = await Product.findByIdAndUpdate(
-      req.params.id,
+    const updatedProduct = await Product.findOneAndUpdate(
+      { _id: req.params.id },
       { $set: updatedData },
       {
         new: true,
@@ -205,7 +204,9 @@ const updateProduct = async (req, res, next) => {
 
 const deleteProduct = async (req, res, next) => {
   try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
+    const deletedProduct = await Product.findOneAndDelete({
+      _id: req.params.id,
+    });
 
     if (!deletedProduct) {
       return res.status(404).json({

@@ -1,3 +1,4 @@
+
 import { API_PRODUCTS_URL } from "../data/productFormConfig";
 import type { Product, ProductFormValues } from "../types/product.types";
 
@@ -5,7 +6,7 @@ interface ApiResponseWrapper<T> {
   data?: T;
   product?: T;
   products?: T;
-  message?: T;
+  message?: string;
 }
 
 const handleResponse = async <T>(response: Response): Promise<T> => {
@@ -18,11 +19,10 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
         error?: string;
       };
 
-      if (errorData.message || errorData.error) {
-        serverMessage = errorData.message ?? errorData.error ?? serverMessage;
-      }
+      serverMessage =
+        errorData.message ?? errorData.error ?? serverMessage;
     } catch {
-      // Se mantiene el mensaje HTTP si la respuesta no contiene JSON.
+      // Se conserva el mensaje HTTP.
     }
 
     throw new Error(serverMessage);
@@ -35,6 +35,20 @@ const getAuthHeaders = (token: string) => ({
   "Content-Type": "application/json",
   Authorization: `Bearer ${token}`,
 });
+
+// Comprobar que el identificador tiene formato ObjectId de MongoDB.
+const validateId = (id: string): void => {
+  const mongoObjectIdRegex = /^[a-fA-F0-9]{24}$/;
+
+  if (
+    typeof id !== "string" ||
+    !mongoObjectIdRegex.test(id.trim())
+  ) {
+    throw new Error(
+      `ID de producto no válido para MongoDB: ${id || "vacío"}. Se necesita un ObjectId de 24 caracteres.`,
+    );
+  }
+};
 
 export const productService = {
   async getAll(): Promise<Product[]> {
@@ -73,11 +87,18 @@ export const productService = {
     payload: ProductFormValues,
     token: string,
   ): Promise<Product> {
-    const response = await fetch(`${API_PRODUCTS_URL}/${id}`, {
-      method: "PUT",
-      headers: getAuthHeaders(token),
-      body: JSON.stringify(payload),
-    });
+    console.log("ID enviado a actualización:", id);
+
+    validateId(id);
+
+    const response = await fetch(
+      `${API_PRODUCTS_URL}/${encodeURIComponent(id.trim())}`,
+      {
+        method: "PUT",
+        headers: getAuthHeaders(token),
+        body: JSON.stringify(payload),
+      },
+    );
 
     const raw = await handleResponse<
       Product | ApiResponseWrapper<Product>
@@ -89,12 +110,19 @@ export const productService = {
   },
 
   async remove(id: string, token: string): Promise<void> {
-    const response = await fetch(`${API_PRODUCTS_URL}/${id}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
+    console.log("ID enviado a eliminación:", id);
+
+    validateId(id);
+
+    const response = await fetch(
+      `${API_PRODUCTS_URL}/${encodeURIComponent(id.trim())}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       let serverMessage = `No se pudo eliminar el producto (Error ${response.status})`;
@@ -105,9 +133,10 @@ export const productService = {
           error?: string;
         };
 
-        serverMessage = errorData.message ?? errorData.error ?? serverMessage;
+        serverMessage =
+          errorData.message ?? errorData.error ?? serverMessage;
       } catch {
-        // Se mantiene el mensaje HTTP.
+        // Se conserva el mensaje HTTP.
       }
 
       throw new Error(serverMessage);

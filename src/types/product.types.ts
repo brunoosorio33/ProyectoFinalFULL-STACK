@@ -12,9 +12,7 @@ export interface Product {
   notas_cata: string[];
   stock: number;
   disponible: boolean;
-  fecha_creacion: {
-    date: Date;
-  };
+  fecha_creacion: string | Date;
   usuario_creador_id: string;
 }
 

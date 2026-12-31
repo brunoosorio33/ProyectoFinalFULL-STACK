@@ -1,13 +1,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFormik } from "formik";
+
 import {
   INITIAL_PRODUCT_VALUES,
   ROAST_TYPES,
   productValidationSchema,
 } from "../data/productFormConfig";
+
 import { imageService } from "../services/image.service";
-import type { Product, ProductFormValues } from "../types/product.types";
+
+import type {
+  Product,
+  ProductFormValues,
+} from "../types/product.types";
 
 interface ProductFormProps {
   selectedProduct: Product | null;
@@ -23,6 +29,24 @@ const ALLOWED_IMAGE_TYPES = [
   "image/png",
   "image/webp",
 ];
+
+const ALLOWED_IMAGE_EXTENSIONS = [
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+];
+
+const isValidImage = (file: File): boolean => {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const mimeType = file.type.toLowerCase();
+
+  return (
+    ALLOWED_IMAGE_TYPES.includes(mimeType) ||
+    (!mimeType &&
+      ALLOWED_IMAGE_EXTENSIONS.includes(extension ?? ""))
+  );
+};
 
 export const ProductForm = ({
   selectedProduct,
@@ -54,8 +78,8 @@ export const ProductForm = ({
           imagen: selectedProduct.imagen ?? "",
         }
       : INITIAL_PRODUCT_VALUES,
-    enableReinitialize: true,
 
+    enableReinitialize: true,
     validationSchema: productValidationSchema,
 
     onSubmit: async (values, helpers) => {
@@ -81,7 +105,10 @@ export const ProductForm = ({
         const success = await onSubmitProduct(normalizedValues);
 
         if (success) {
-          helpers.resetForm({ values: INITIAL_PRODUCT_VALUES });
+          helpers.resetForm({
+            values: INITIAL_PRODUCT_VALUES,
+          });
+
           setSelectedImage(null);
           setImageError("");
 
@@ -99,12 +126,14 @@ export const ProductForm = ({
     },
   });
 
+  // Enfocar el nombre al editar un producto.
   useEffect(() => {
     if (selectedProduct) {
       nameInputRef.current?.focus();
     }
   }, [selectedProduct]);
 
+  // Limpiar la imagen al cambiar de producto.
   useEffect(() => {
     setSelectedImage(null);
     setImageError("");
@@ -114,6 +143,7 @@ export const ProductForm = ({
     }
   }, [selectedProduct?._id]);
 
+  // Crear y liberar la URL de previsualización.
   useEffect(() => {
     if (!selectedImage) {
       setPreviewUrl("");
@@ -128,6 +158,7 @@ export const ProductForm = ({
     };
   }, [selectedImage]);
 
+  // Clases de los campos.
   const inputClass = (field: keyof ProductFormValues) => {
     const hasError =
       formik.touched[field] && Boolean(formik.errors[field]);
@@ -139,6 +170,7 @@ export const ProductForm = ({
     }`;
   };
 
+  // Gestionar selección de imágenes.
   const handleImageChange = (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -146,16 +178,33 @@ export const ProductForm = ({
 
     if (!file) return;
 
+    console.log("Imagen seleccionada:", {
+      nombre: file.name,
+      tipo: file.type,
+      tamaño: file.size,
+    });
+
     setImageError("");
 
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      setImageError("Formato no permitido. Usa JPG, PNG o WEBP.");
+    if (!isValidImage(file)) {
+      setImageError(
+        `Formato no permitido. Archivo: ${file.name}. Tipo detectado: ${file.type || "desconocido"}. Usa JPG, PNG o WEBP.`,
+      );
+      setSelectedImage(null);
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size === 0) {
+      setImageError("El archivo de imagen está vacío.");
+      setSelectedImage(null);
       event.target.value = "";
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
       setImageError("La imagen no puede superar los 5 MB.");
+      setSelectedImage(null);
       event.target.value = "";
       return;
     }
@@ -215,7 +264,9 @@ export const ProductForm = ({
           ) : (
             <div className="flex h-52 flex-col items-center justify-center gap-3 text-[#98765d]">
               <span className="text-4xl">☕</span>
-              <p className="text-sm">No hay ninguna imagen seleccionada</p>
+              <p className="text-sm">
+                No hay ninguna imagen seleccionada
+              </p>
             </div>
           )}
 
@@ -223,7 +274,7 @@ export const ProductForm = ({
             <input
               ref={imageInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               className="block w-full cursor-pointer text-sm text-[#594333] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5b3d2b] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#402a1e]"
             />
@@ -241,7 +292,9 @@ export const ProductForm = ({
         </div>
 
         {imageError && (
-          <p className="mt-2 text-xs text-red-600">{imageError}</p>
+          <p className="mt-2 text-xs text-red-600">
+            {imageError}
+          </p>
         )}
       </div>
 

@@ -1,3 +1,4 @@
+
 import { create } from "zustand";
 import { productService } from "../services/product.service";
 import { useAuthStore } from "./useAuthStore";
@@ -66,12 +67,16 @@ export const useProductStore = create<ProductStore>()((set) => ({
     set({ isMutating: true, error: null });
 
     try {
+      if (!id || typeof id !== "string") {
+        throw new Error("Falta el identificador del producto.");
+      }
+
       const token = getAuthToken();
-      const updated = await productService.update(id, payload, token);
+      const updated = await productService.update(id.trim(), payload, token);
 
       set((state) => ({
         products: state.products.map((item) =>
-          item._id === id ? updated : item,
+          item._id === id ? updated : item
         ),
         selectedProduct: null,
         isMutating: false,
@@ -89,6 +94,7 @@ export const useProductStore = create<ProductStore>()((set) => ({
 
     try {
       const token = getAuthToken();
+
       await productService.remove(id, token);
 
       set((state) => ({
