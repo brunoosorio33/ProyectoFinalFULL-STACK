@@ -3,7 +3,7 @@ interface LoadingSpinnerProps {
 }
 
 export const LoadingSpinner = ({
-  message = "Cargando productos...",
+  message = 'Cargando productos...',
 }: LoadingSpinnerProps) => {
   return (
     <div

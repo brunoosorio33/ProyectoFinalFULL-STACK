@@ -1,6 +1,5 @@
-
-import { useEffect, useState } from "react";
-import type { Product } from "../types/product.types";
+import { useEffect, useState } from 'react';
+import type { Product } from '../types/product.types';
 
 interface ProductCardProps {
   product: Product;
@@ -21,19 +20,20 @@ export const ProductCard = ({
 }: ProductCardProps) => {
   const [imageError, setImageError] = useState(false);
 
+  // Restablece el estado de la imagen cuando cambia el producto.
   useEffect(() => {
     setImageError(false);
   }, [product.imagen]);
 
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-[#fffdf9] shadow-sm transition ${
+      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-[#fffdf9] shadow-sm transition ${
         isSelected
-          ? "border-[#76513b] ring-2 ring-[#eadfd3]"
-          : "border-[#e5d9cc] hover:shadow-md"
+          ? 'border-[#76513b] ring-2 ring-[#eadfd3]'
+          : 'border-[#e5d9cc] hover:shadow-md'
       }`}
     >
-      {/* Fotografía */}
+      {/* Imagen del café */}
       <div className="relative aspect-[4/3] overflow-hidden bg-[#f3ede6]">
         {product.imagen && !imageError ? (
           <img
@@ -45,10 +45,10 @@ export const ProductCard = ({
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-[#98765d]">
-            <span className="text-5xl">☕</span>
-            <span className="text-xs font-medium">
-              Imagen no disponible
+            <span className="text-5xl" aria-hidden="true">
+              ☕
             </span>
+            <span className="text-xs font-medium">Imagen no disponible</span>
           </div>
         )}
 
@@ -57,11 +57,11 @@ export const ProductCard = ({
         </span>
       </div>
 
-      {/* Información */}
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div className="space-y-3">
+      {/* Información del producto */}
+      <div className="flex flex-1 flex-col justify-between gap-5 p-4 sm:p-5">
+        <div className="space-y-4">
           <div>
-            <h3 className="text-lg font-bold leading-snug text-[#3d2b20]">
+            <h3 className="break-words text-lg font-bold leading-snug text-[#3d2b20]">
               {product.nombre}
             </h3>
 
@@ -72,9 +72,9 @@ export const ProductCard = ({
 
           {/* Origen y formato */}
           <div className="grid grid-cols-2 gap-3 border-t border-[#eee4da] pt-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-[#9b8877]">Origen</p>
-              <p className="text-sm font-semibold text-[#594333]">
+              <p className="break-words text-sm font-semibold text-[#594333]">
                 {product.origen}
               </p>
             </div>
@@ -102,35 +102,38 @@ export const ProductCard = ({
           )}
         </div>
 
-        {/* Precio, stock y acciones */}
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#eee4da] pt-4">
-          <div>
-            <p className="text-xl font-extrabold text-[#3d2b20]">
-              {Number(product.precio).toFixed(2)} €
-            </p>
+        {/* Precio, disponibilidad y acciones */}
+        <div className="flex flex-col gap-4 border-t border-[#eee4da] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xl font-extrabold text-[#3d2b20]">
+                {Number(product.precio).toFixed(2)} €
+              </p>
 
-            <p className="mt-1 text-xs text-[#8b7767]">
-              Stock: {product.stock ?? 0} uds.
-            </p>
+              <p className="mt-1 text-xs text-[#8b7767]">
+                Stock: {product.stock ?? 0} uds.
+              </p>
+            </div>
 
             <span
-              className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${
+              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                 product.disponible
-                  ? "bg-[#e6eee3] text-[#47613f]"
-                  : "bg-[#f5e5e1] text-[#985747]"
+                  ? 'bg-[#e6eee3] text-[#47613f]'
+                  : 'bg-[#f5e5e1] text-[#985747]'
               }`}
             >
-              {product.disponible ? "Disponible" : "No disponible"}
+              {product.disponible ? 'Disponible' : 'No disponible'}
             </span>
           </div>
 
+          {/* Botones de administración */}
           {canManage && (
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={isMutating}
                 onClick={() => onEdit(product)}
-                className="cursor-pointer rounded-lg border border-[#d8c9b8] px-3 py-1.5 text-xs font-semibold text-[#594333] transition hover:bg-[#f3ede6] disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-lg border border-[#d8c9b8] px-3 py-2 text-sm font-semibold text-[#594333] transition hover:bg-[#f3ede6] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Editar
               </button>
@@ -139,7 +142,7 @@ export const ProductCard = ({
                 type="button"
                 disabled={isMutating}
                 onClick={() => onDelete(product)}
-                className="cursor-pointer rounded-lg bg-[#f5e5e1] px-3 py-1.5 text-xs font-semibold text-[#985747] transition hover:bg-[#eed6cf] disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-lg bg-[#f5e5e1] px-3 py-2 text-sm font-semibold text-[#985747] transition hover:bg-[#eed6cf] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Eliminar
               </button>

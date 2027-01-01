@@ -1,6 +1,5 @@
-
 interface StatusAlertProps {
-  type: "error" | "success";
+  type: 'error' | 'success';
   message: string;
   onRetry?: () => void;
   onClose?: () => void;
@@ -12,15 +11,15 @@ export const StatusAlert = ({
   onRetry,
   onClose,
 }: StatusAlertProps) => {
-  const isError = type === "error";
+  const isError = type === 'error';
 
   return (
     <div
       role="alert"
       className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
         isError
-          ? "border-rose-200 bg-rose-50 text-rose-800"
-          : "border-emerald-200 bg-emerald-50 text-emerald-800"
+          ? 'border-rose-200 bg-rose-50 text-rose-800'
+          : 'border-emerald-200 bg-emerald-50 text-emerald-800'
       }`}
     >
       <p className="font-medium">{message}</p>
@@ -30,7 +29,8 @@ export const StatusAlert = ({
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer">
+            className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer"
+          >
             Reintentar
           </button>
         )}
@@ -40,7 +40,8 @@ export const StatusAlert = ({
             type="button"
             onClick={onClose}
             className="rounded-lg px-2 py-1 text-xs font-semibold opacity-70 hover:opacity-100 cursor-pointer"
-            aria-label="Cerrar alerta">
+            aria-label="Cerrar alerta"
+          >
             ✕
           </button>
         )}

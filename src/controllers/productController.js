@@ -1,24 +1,23 @@
-
-import { randomUUID } from "node:crypto";
-import Product from "../models/Product.js";
+import { randomUUID } from 'node:crypto';
+import Product from '../models/Product.js';
 
 const getAllProducts = async (req, res, next) => {
   try {
     const allowedFilters = {
-      nombre: "string",
-      descripcion: "string",
-      origen: "string",
-      tipo_tueste: "string",
-      precio: "number",
-      formato_gramos: "number",
-      stock: "number",
-      disponible: "boolean",
+      nombre: 'string',
+      descripcion: 'string',
+      origen: 'string',
+      tipo_tueste: 'string',
+      precio: 'number',
+      formato_gramos: 'number',
+      stock: 'number',
+      disponible: 'boolean',
     };
 
     const filters = {};
 
     for (const [field, value] of Object.entries(req.query)) {
-      if (field === "...path") continue;
+      if (field === '...path') continue;
 
       if (!allowedFilters[field]) {
         return res.status(400).json({
@@ -27,8 +26,8 @@ const getAllProducts = async (req, res, next) => {
         });
       }
 
-      if (allowedFilters[field] === "string") {
-        if (typeof value !== "string" || !value.trim()) {
+      if (allowedFilters[field] === 'string') {
+        if (typeof value !== 'string' || !value.trim()) {
           return res.status(400).json({
             success: false,
             message: `Valor no válido para ${field}`,
@@ -37,14 +36,14 @@ const getAllProducts = async (req, res, next) => {
 
         filters[field] = {
           $regex: value.trim(),
-          $options: "i",
+          $options: 'i',
         };
       }
 
-      if (allowedFilters[field] === "number") {
+      if (allowedFilters[field] === 'number') {
         const number = Number(value);
 
-        if (value === "" || !Number.isFinite(number)) {
+        if (value === '' || !Number.isFinite(number)) {
           return res.status(400).json({
             success: false,
             message: `El campo ${field} debe ser un número`,
@@ -54,20 +53,20 @@ const getAllProducts = async (req, res, next) => {
         filters[field] = number;
       }
 
-      if (allowedFilters[field] === "boolean") {
-        if (value !== "true" && value !== "false") {
+      if (allowedFilters[field] === 'boolean') {
+        if (value !== 'true' && value !== 'false') {
           return res.status(400).json({
             success: false,
             message: `${field} debe ser true o false`,
           });
         }
 
-        filters[field] = value === "true";
+        filters[field] = value === 'true';
       }
     }
 
     const products = await Product.find(filters).sort({
-      "fecha_creacion.date": -1,
+      'fecha_creacion.date': -1,
     });
 
     return res.status(200).json({
@@ -89,7 +88,7 @@ const getProductById = async (req, res, next) => {
     if (!product) {
       return res.status(404).json({
         success: false,
-        message: "Producto no encontrado",
+        message: 'Producto no encontrado',
       });
     }
 
@@ -105,16 +104,16 @@ const getProductById = async (req, res, next) => {
 const createProduct = async (req, res, next) => {
   try {
     const allowedFields = [
-      "nombre",
-      "descripcion",
-      "imagen",
-      "precio",
-      "origen",
-      "tipo_tueste",
-      "formato_gramos",
-      "notas_cata",
-      "stock",
-      "disponible",
+      'nombre',
+      'descripcion',
+      'imagen',
+      'precio',
+      'origen',
+      'tipo_tueste',
+      'formato_gramos',
+      'notas_cata',
+      'stock',
+      'disponible',
     ];
 
     const productData = {};
@@ -138,7 +137,7 @@ const createProduct = async (req, res, next) => {
 
     return res.status(201).json({
       success: true,
-      message: "Producto creado correctamente",
+      message: 'Producto creado correctamente',
       data: newProduct,
     });
   } catch (error) {
@@ -149,16 +148,16 @@ const createProduct = async (req, res, next) => {
 const updateProduct = async (req, res, next) => {
   try {
     const allowedFields = [
-      "nombre",
-      "descripcion",
-      "imagen",
-      "precio",
-      "origen",
-      "tipo_tueste",
-      "formato_gramos",
-      "notas_cata",
-      "stock",
-      "disponible",
+      'nombre',
+      'descripcion',
+      'imagen',
+      'precio',
+      'origen',
+      'tipo_tueste',
+      'formato_gramos',
+      'notas_cata',
+      'stock',
+      'disponible',
     ];
 
     const updatedData = {};
@@ -172,7 +171,7 @@ const updateProduct = async (req, res, next) => {
     if (Object.keys(updatedData).length === 0) {
       return res.status(400).json({
         success: false,
-        message: "No hay campos válidos para actualizar.",
+        message: 'No hay campos válidos para actualizar.',
       });
     }
 
@@ -182,19 +181,19 @@ const updateProduct = async (req, res, next) => {
       {
         new: true,
         runValidators: true,
-      }
+      },
     );
 
     if (!updatedProduct) {
       return res.status(404).json({
         success: false,
-        message: "Producto no encontrado",
+        message: 'Producto no encontrado',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Producto actualizado correctamente",
+      message: 'Producto actualizado correctamente',
       data: updatedProduct,
     });
   } catch (error) {
@@ -211,13 +210,13 @@ const deleteProduct = async (req, res, next) => {
     if (!deletedProduct) {
       return res.status(404).json({
         success: false,
-        message: "Producto no encontrado",
+        message: 'Producto no encontrado',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: "Producto eliminado correctamente",
+      message: 'Producto eliminado correctamente',
       data: deletedProduct,
     });
   } catch (error) {

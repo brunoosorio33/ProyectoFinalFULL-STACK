@@ -1,12 +1,12 @@
 const adminMiddleware = (req, res, next) => {
-    if (!req.user || req.user.role !== "admin") {
-        return res.status(403).json({
-            success: false,
-            message: "Acceso denegado. Se requieren permisos de administrador.",
-        });
-    }
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({
+      success: false,
+      message: 'Acceso denegado. Se requieren permisos de administrador.',
+    });
+  }
 
-    next();
+  next();
 };
 
 export default adminMiddleware;

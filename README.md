@@ -30,7 +30,7 @@ El proyecto utiliza variables de entorno para configurar la conexión con la API
 
 Frontend (.env):
 
-VITE_API_URL=URL 
+VITE_API_URL=URL
 
 Backend (.env):
 

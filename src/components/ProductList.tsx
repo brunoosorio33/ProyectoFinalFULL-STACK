@@ -1,7 +1,7 @@
+import { ProductCard } from './ProductCard';
+import { LoadingSpinner } from './LoadingSpinner';
 
-import { LoadingSpinner } from "./LoadingSpinner";
-import { ProductCard } from "./ProductCard";
-import type { Product } from "../types/product.types";
+import type { Product } from '../types/product.types';
 
 interface ProductListProps {
   products: Product[];
@@ -22,62 +22,51 @@ export const ProductList = ({
   onEdit,
   onDelete,
 }: ProductListProps) => {
+  // Muestra el estado de carga mientras se recupera el catálogo.
   if (isLoading) {
     return (
       <div className="flex min-h-64 items-center justify-center">
-        <LoadingSpinner message="Consultando inventario de cafés..." />
+        <LoadingSpinner />
       </div>
     );
   }
 
+  // Informa cuando no hay productos registrados.
   if (products.length === 0) {
     return (
-      <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-[#d8c9b8] bg-[#fffdf9] px-6 py-12 text-center">
-        <span className="text-5xl">☕</span>
+      <div className="flex min-h-64 flex-col items-center justify-center border border-dashed border-[#D7CBC7] bg-white px-5 py-12 text-center">
+        <span className="text-5xl" aria-hidden="true">
+          ☕
+        </span>
 
-        <h3 className="mt-4 text-lg font-bold text-[#3d2b20]">
-          No hay cafés registrados
+        <h3 className="mt-5 text-lg font-semibold text-[#3E2723]">
+          No hay cafés disponibles
         </h3>
 
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#8b7767]">
-          No hay productos disponibles en este momento.
-          Cuando se añadan nuevos cafés, aparecerán aquí.
+        <p className="mt-2 max-w-sm text-sm leading-6 text-[#8B7C75]">
+          No se han encontrado productos en esta colección. Prueba otra búsqueda
+          o añade un nuevo café al inventario.
         </p>
       </div>
     );
   }
 
   return (
-    <section aria-label="Catálogo de cafés">
-      <div className="mb-5 flex items-center justify-between">
-        <p className="text-sm text-[#806d5d]">
-          Mostrando{" "}
-          <span className="font-bold text-[#3d2b20]">
-            {products.length}
-          </span>{" "}
-          {products.length === 1 ? "café" : "cafés"}
-        </p>
-
-        {canManage && (
-          <span className="text-xs font-medium text-[#98765d]">
-            Gestión de inventario
-          </span>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {products.map((product) => (
-          <ProductCard
-            key={product._id}
-            product={product}
-            isSelected={product._id === selectedProductId}
-            isMutating={isMutating}
-            canManage={canManage}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
-    </section>
+    <div
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3"
+      aria-label="Listado de cafés"
+    >
+      {products.map((product) => (
+        <ProductCard
+          key={product._id}
+          product={product}
+          isSelected={selectedProductId === product._id}
+          isMutating={isMutating}
+          canManage={canManage}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
   );
 };

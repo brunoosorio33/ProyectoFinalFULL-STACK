@@ -1,6 +1,5 @@
-
-import { API_PRODUCTS_URL } from "../data/productFormConfig";
-import type { Product, ProductFormValues } from "../types/product.types";
+import { API_PRODUCTS_URL } from '../data/productFormConfig';
+import type { Product, ProductFormValues } from '../types/product.types';
 
 interface ApiResponseWrapper<T> {
   data?: T;
@@ -19,8 +18,7 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
         error?: string;
       };
 
-      serverMessage =
-        errorData.message ?? errorData.error ?? serverMessage;
+      serverMessage = errorData.message ?? errorData.error ?? serverMessage;
     } catch {
       // Se conserva el mensaje HTTP.
     }
@@ -32,7 +30,7 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
 };
 
 const getAuthHeaders = (token: string) => ({
-  "Content-Type": "application/json",
+  'Content-Type': 'application/json',
   Authorization: `Bearer ${token}`,
 });
 
@@ -40,12 +38,9 @@ const getAuthHeaders = (token: string) => ({
 const validateId = (id: string): void => {
   const mongoObjectIdRegex = /^[a-fA-F0-9]{24}$/;
 
-  if (
-    typeof id !== "string" ||
-    !mongoObjectIdRegex.test(id.trim())
-  ) {
+  if (typeof id !== 'string' || !mongoObjectIdRegex.test(id.trim())) {
     throw new Error(
-      `ID de producto no válido para MongoDB: ${id || "vacío"}. Se necesita un ObjectId de 24 caracteres.`,
+      `ID de producto no válido para MongoDB: ${id || 'vacío'}. Se necesita un ObjectId de 24 caracteres.`,
     );
   }
 };
@@ -54,30 +49,27 @@ export const productService = {
   async getAll(): Promise<Product[]> {
     const response = await fetch(API_PRODUCTS_URL);
 
-    const raw = await handleResponse<
-      Product[] | ApiResponseWrapper<Product[]>
-    >(response);
+    const raw = await handleResponse<Product[] | ApiResponseWrapper<Product[]>>(
+      response,
+    );
 
     if (Array.isArray(raw)) return raw;
 
     return raw.data ?? raw.products ?? [];
   },
 
-  async create(
-    payload: ProductFormValues,
-    token: string,
-  ): Promise<Product> {
+  async create(payload: ProductFormValues, token: string): Promise<Product> {
     const response = await fetch(API_PRODUCTS_URL, {
-      method: "POST",
+      method: 'POST',
       headers: getAuthHeaders(token),
       body: JSON.stringify(payload),
     });
 
-    const raw = await handleResponse<
-      Product | ApiResponseWrapper<Product>
-    >(response);
+    const raw = await handleResponse<Product | ApiResponseWrapper<Product>>(
+      response,
+    );
 
-    if ("_id" in raw) return raw;
+    if ('_id' in raw) return raw;
 
     return (raw.data ?? raw.product) as Product;
   },
@@ -87,37 +79,37 @@ export const productService = {
     payload: ProductFormValues,
     token: string,
   ): Promise<Product> {
-    console.log("ID enviado a actualización:", id);
+    console.log('ID enviado a actualización:', id);
 
     validateId(id);
 
     const response = await fetch(
       `${API_PRODUCTS_URL}/${encodeURIComponent(id.trim())}`,
       {
-        method: "PUT",
+        method: 'PUT',
         headers: getAuthHeaders(token),
         body: JSON.stringify(payload),
       },
     );
 
-    const raw = await handleResponse<
-      Product | ApiResponseWrapper<Product>
-    >(response);
+    const raw = await handleResponse<Product | ApiResponseWrapper<Product>>(
+      response,
+    );
 
-    if ("_id" in raw) return raw;
+    if ('_id' in raw) return raw;
 
     return (raw.data ?? raw.product) as Product;
   },
 
   async remove(id: string, token: string): Promise<void> {
-    console.log("ID enviado a eliminación:", id);
+    console.log('ID enviado a eliminación:', id);
 
     validateId(id);
 
     const response = await fetch(
       `${API_PRODUCTS_URL}/${encodeURIComponent(id.trim())}`,
       {
-        method: "DELETE",
+        method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -128,13 +120,12 @@ export const productService = {
       let serverMessage = `No se pudo eliminar el producto (Error ${response.status})`;
 
       try {
-        const errorData = await response.json() as {
+        const errorData = (await response.json()) as {
           message?: string;
           error?: string;
         };
 
-        serverMessage =
-          errorData.message ?? errorData.error ?? serverMessage;
+        serverMessage = errorData.message ?? errorData.error ?? serverMessage;
       } catch {
         // Se conserva el mensaje HTTP.
       }

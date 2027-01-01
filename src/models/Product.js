@@ -1,5 +1,4 @@
-
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema(
   {
@@ -16,38 +15,38 @@ const productSchema = new mongoose.Schema(
 
     nombre: {
       type: String,
-      required: [true, "El nombre del producto es obligatorio"],
+      required: [true, 'El nombre del producto es obligatorio'],
       trim: true,
     },
 
     descripcion: {
       type: String,
-      required: [true, "La descripción es obligatoria"],
+      required: [true, 'La descripción es obligatoria'],
       trim: true,
     },
 
     imagen: {
       type: String,
       trim: true,
-      default: "",
+      default: '',
     },
 
     precio: {
       type: Number,
-      required: [true, "El precio es obligatorio"],
-      min: [0, "El precio no puede ser negativo"],
+      required: [true, 'El precio es obligatorio'],
+      min: [0, 'El precio no puede ser negativo'],
     },
 
     origen: {
       type: String,
-      required: [true, "El origen es obligatorio"],
+      required: [true, 'El origen es obligatorio'],
       trim: true,
     },
 
     tipo_tueste: {
       type: String,
       required: true,
-      enum: ["claro", "medio", "oscuro"],
+      enum: ['claro', 'medio', 'oscuro'],
     },
 
     formato_gramos: {
@@ -90,10 +89,10 @@ const productSchema = new mongoose.Schema(
   {
     id: false,
     versionKey: false,
-    collection: "products",
-  }
+    collection: 'products',
+  },
 );
 
-const Product = mongoose.model("Product", productSchema);
+const Product = mongoose.model('Product', productSchema);
 
 export default Product;

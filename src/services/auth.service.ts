@@ -1,19 +1,12 @@
-import { API_AUTH_URL } from "../data/productFormConfig";
+import { API_AUTH_URL } from '../data/productFormConfig';
 
-import type {
-  AuthCredentials,
-  AuthResponse,
-} from "../types/auth.types";
+import type { AuthCredentials, AuthResponse } from '../types/auth.types';
 
-const handleResponse = async (
-  response: Response,
-): Promise<AuthResponse> => {
+const handleResponse = async (response: Response): Promise<AuthResponse> => {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      data.message || "No se pudo completar la autenticación.",
-    );
+    throw new Error(data.message || 'No se pudo completar la autenticación.');
   }
 
   return data as AuthResponse;
@@ -22,9 +15,9 @@ const handleResponse = async (
 export const authService = {
   async login(credentials: AuthCredentials): Promise<AuthResponse> {
     const response = await fetch(`${API_AUTH_URL}/login`, {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(credentials),
     });
@@ -34,9 +27,9 @@ export const authService = {
 
   async register(credentials: AuthCredentials): Promise<AuthResponse> {
     const response = await fetch(`${API_AUTH_URL}/register`, {
-      method: "POST",
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(credentials),
     });

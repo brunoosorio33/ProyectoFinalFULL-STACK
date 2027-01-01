@@ -1,4 +1,3 @@
-
 export interface Product {
   _id: string;
   id: string;
@@ -7,7 +6,7 @@ export interface Product {
   imagen: string;
   precio: number;
   origen: string;
-  tipo_tueste: "claro" | "medio" | "oscuro";
+  tipo_tueste: 'claro' | 'medio' | 'oscuro';
   formato_gramos: number;
   notas_cata: string[];
   stock: number;
@@ -18,11 +17,11 @@ export interface Product {
 
 export type ProductFormValues = Omit<
   Product,
-  "_id" | "id" | "fecha_creacion" | "usuario_creador_id"
+  '_id' | 'id' | 'fecha_creacion' | 'usuario_creador_id'
 >;
 
 export interface FeedbackMessage {
-  type: "success" | "error";
+  type: 'success' | 'error';
   text: string;
 }
 
@@ -34,10 +33,7 @@ export interface ProductStore {
   error: string | null;
   fetchProducts: () => Promise<void>;
   addProduct: (payload: ProductFormValues) => Promise<boolean>;
-  updateProduct: (
-    id: string,
-    payload: ProductFormValues,
-  ) => Promise<boolean>;
+  updateProduct: (id: string, payload: ProductFormValues) => Promise<boolean>;
   deleteProduct: (id: string) => Promise<boolean>;
   setSelectedProduct: (product: Product | null) => void;
   clearError: () => void;

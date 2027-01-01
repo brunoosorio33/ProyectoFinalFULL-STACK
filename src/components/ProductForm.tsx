@@ -1,19 +1,15 @@
-
-import { useEffect, useRef, useState } from "react";
-import { useFormik } from "formik";
+import { useEffect, useRef, useState } from 'react';
+import { useFormik } from 'formik';
 
 import {
   INITIAL_PRODUCT_VALUES,
   ROAST_TYPES,
   productValidationSchema,
-} from "../data/productFormConfig";
+} from '../data/productFormConfig';
 
-import { imageService } from "../services/image.service";
+import { imageService } from '../services/image.service';
 
-import type {
-  Product,
-  ProductFormValues,
-} from "../types/product.types";
+import type { Product, ProductFormValues } from '../types/product.types';
 
 interface ProductFormProps {
   selectedProduct: Product | null;
@@ -24,27 +20,18 @@ interface ProductFormProps {
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const ALLOWED_IMAGE_EXTENSIONS = [
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-];
+const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
+// Comprueba el formato permitido de las imágenes.
 const isValidImage = (file: File): boolean => {
-  const extension = file.name.split(".").pop()?.toLowerCase();
+  const extension = file.name.split('.').pop()?.toLowerCase();
   const mimeType = file.type.toLowerCase();
 
   return (
     ALLOWED_IMAGE_TYPES.includes(mimeType) ||
-    (!mimeType &&
-      ALLOWED_IMAGE_EXTENSIONS.includes(extension ?? ""))
+    (!mimeType && ALLOWED_IMAGE_EXTENSIONS.includes(extension ?? ''))
   );
 };
 
@@ -58,8 +45,8 @@ export const ProductForm = ({
   const imageInputRef = useRef<HTMLInputElement | null>(null);
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [imageError, setImageError] = useState("");
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [imageError, setImageError] = useState('');
 
   const isEditing = Boolean(selectedProduct);
 
@@ -75,7 +62,7 @@ export const ProductForm = ({
           notas_cata: selectedProduct.notas_cata ?? [],
           stock: selectedProduct.stock,
           disponible: selectedProduct.disponible,
-          imagen: selectedProduct.imagen ?? "",
+          imagen: selectedProduct.imagen ?? '',
         }
       : INITIAL_PRODUCT_VALUES,
 
@@ -83,12 +70,12 @@ export const ProductForm = ({
     validationSchema: productValidationSchema,
 
     onSubmit: async (values, helpers) => {
-      setImageError("");
+      setImageError('');
 
       try {
         const imageUrl = selectedImage
           ? await imageService.upload(selectedImage)
-          : values.imagen ?? "";
+          : (values.imagen ?? '');
 
         const normalizedValues: ProductFormValues = {
           ...values,
@@ -110,43 +97,61 @@ export const ProductForm = ({
           });
 
           setSelectedImage(null);
-          setImageError("");
+          setImageError('');
 
           if (imageInputRef.current) {
-            imageInputRef.current.value = "";
+            imageInputRef.current.value = '';
           }
         }
       } catch (error) {
         setImageError(
           error instanceof Error
             ? error.message
-            : "No se pudo subir la imagen.",
+            : 'No se pudo subir la imagen.',
         );
       }
     },
   });
 
-  // Enfocar el nombre al editar un producto.
+  // Devuelve el formulario a su estado inicial sin guardar cambios.
+  const handleCancel = () => {
+    if (isMutating || formik.isSubmitting) return;
+
+    formik.resetForm({
+      values: INITIAL_PRODUCT_VALUES,
+    });
+
+    setSelectedImage(null);
+    setImageError('');
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = '';
+    }
+
+    onCancelEdit();
+  };
+
+  // Enfoca el nombre al editar un producto.
   useEffect(() => {
     if (selectedProduct) {
       nameInputRef.current?.focus();
     }
   }, [selectedProduct]);
 
-  // Limpiar la imagen al cambiar de producto.
+  // Limpia la imagen temporal al cambiar de producto.
   useEffect(() => {
     setSelectedImage(null);
-    setImageError("");
+    setImageError('');
 
     if (imageInputRef.current) {
-      imageInputRef.current.value = "";
+      imageInputRef.current.value = '';
     }
   }, [selectedProduct?._id]);
 
-  // Crear y liberar la URL de previsualización.
+  // Crea y libera la URL de previsualización.
   useEffect(() => {
     if (!selectedImage) {
-      setPreviewUrl("");
+      setPreviewUrl('');
       return;
     }
 
@@ -158,54 +163,43 @@ export const ProductForm = ({
     };
   }, [selectedImage]);
 
-  // Clases de los campos.
+  // Clases reutilizables para los campos del formulario.
   const inputClass = (field: keyof ProductFormValues) => {
-    const hasError =
-      formik.touched[field] && Boolean(formik.errors[field]);
+    const hasError = formik.touched[field] && Boolean(formik.errors[field]);
 
-    return `w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition ${
+    return `w-full min-w-0 rounded-lg border px-3 py-2.5 text-sm outline-none transition ${
       hasError
-        ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-        : "border-[#d8c9b8] bg-white focus:border-[#76513b] focus:ring-2 focus:ring-[#eadfd3]"
+        ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-100'
+        : 'border-[#d8c9b8] bg-white focus:border-[#76513b] focus:ring-2 focus:ring-[#eadfd3]'
     }`;
   };
 
-  // Gestionar selección de imágenes.
-  const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  // Valida y procesa la imagen seleccionada.
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
-    console.log("Imagen seleccionada:", {
-      nombre: file.name,
-      tipo: file.type,
-      tamaño: file.size,
-    });
-
-    setImageError("");
+    setImageError('');
 
     if (!isValidImage(file)) {
-      setImageError(
-        `Formato no permitido. Archivo: ${file.name}. Tipo detectado: ${file.type || "desconocido"}. Usa JPG, PNG o WEBP.`,
-      );
+      setImageError('Formato no permitido. Utiliza JPG, PNG o WEBP.');
       setSelectedImage(null);
-      event.target.value = "";
+      event.target.value = '';
       return;
     }
 
     if (file.size === 0) {
-      setImageError("El archivo de imagen está vacío.");
+      setImageError('El archivo de imagen está vacío.');
       setSelectedImage(null);
-      event.target.value = "";
+      event.target.value = '';
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setImageError("La imagen no puede superar los 5 MB.");
+      setImageError('La imagen no puede superar los 5 MB.');
       setSelectedImage(null);
-      event.target.value = "";
+      event.target.value = '';
       return;
     }
 
@@ -218,34 +212,34 @@ export const ProductForm = ({
     <form
       onSubmit={formik.handleSubmit}
       noValidate
-      className="space-y-5 rounded-2xl border border-[#e5d9cc] bg-[#fffdf9] p-6 shadow-sm"
+      className="space-y-5 rounded-2xl border border-[#e5d9cc] bg-[#fffdf9] p-4 shadow-sm sm:p-6"
     >
-      <div className="flex items-center justify-between">
+      {/* Cabecera del formulario */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#98765d]">
             Archive Coffee
           </p>
 
           <h2 className="text-xl font-bold text-[#3d2b20]">
-            {isEditing ? "Editar café" : "Añadir nuevo café"}
+            {isEditing ? 'Editar café' : 'Añadir nuevo café'}
           </h2>
 
           <p className="mt-1 text-xs text-[#8b7767]">
             {isEditing
-              ? `Editando ID: ${selectedProduct?._id}`
-              : "Completa los datos para añadirlo al inventario."}
+              ? 'Modifica los datos del café seleccionado.'
+              : 'Completa los datos para añadirlo al inventario.'}
           </p>
         </div>
 
-        {isEditing && (
-          <button
-            type="button"
-            onClick={onCancelEdit}
-            className="cursor-pointer text-xs font-semibold text-[#8b6045] underline hover:text-[#493326]"
-          >
-            Cancelar
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleCancel}
+          disabled={isMutating || formik.isSubmitting}
+          className="cursor-pointer border border-[#d8c9b8] px-4 py-2 text-xs font-semibold text-[#76513b] transition hover:bg-[#f3ede6] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Cancelar
+        </button>
       </div>
 
       {/* Imagen del producto */}
@@ -264,9 +258,7 @@ export const ProductForm = ({
           ) : (
             <div className="flex h-52 flex-col items-center justify-center gap-3 text-[#98765d]">
               <span className="text-4xl">☕</span>
-              <p className="text-sm">
-                No hay ninguna imagen seleccionada
-              </p>
+              <p className="text-sm">No hay ninguna imagen seleccionada</p>
             </div>
           )}
 
@@ -276,7 +268,7 @@ export const ProductForm = ({
               type="file"
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
-              className="block w-full cursor-pointer text-sm text-[#594333] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5b3d2b] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#402a1e]"
+              className="block w-full max-w-full cursor-pointer text-sm text-[#594333] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#5b3d2b] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-[#402a1e]"
             />
 
             <p className="mt-2 text-xs text-[#927d6b]">
@@ -284,7 +276,7 @@ export const ProductForm = ({
             </p>
 
             {selectedImage && (
-              <p className="mt-2 text-xs text-[#76513b]">
+              <p className="mt-2 break-all text-xs text-[#76513b]">
                 Imagen seleccionada: {selectedImage.name}
               </p>
             )}
@@ -292,9 +284,7 @@ export const ProductForm = ({
         </div>
 
         {imageError && (
-          <p className="mt-2 text-xs text-red-600">
-            {imageError}
-          </p>
+          <p className="mt-2 text-xs text-red-600">{imageError}</p>
         )}
       </div>
 
@@ -316,13 +306,11 @@ export const ProductForm = ({
           value={formik.values.nombre}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
-          className={inputClass("nombre")}
+          className={inputClass('nombre')}
         />
 
         {formik.touched.nombre && formik.errors.nombre && (
-          <p className="mt-1 text-xs text-red-600">
-            {formik.errors.nombre}
-          </p>
+          <p className="mt-1 text-xs text-red-600">{formik.errors.nombre}</p>
         )}
       </div>
 
@@ -343,18 +331,16 @@ export const ProductForm = ({
           value={formik.values.origen}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
-          className={inputClass("origen")}
+          className={inputClass('origen')}
         />
 
         {formik.touched.origen && formik.errors.origen && (
-          <p className="mt-1 text-xs text-red-600">
-            {formik.errors.origen}
-          </p>
+          <p className="mt-1 text-xs text-red-600">{formik.errors.origen}</p>
         )}
       </div>
 
       {/* Tueste y formato */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label
             htmlFor="tipo_tueste"
@@ -369,7 +355,7 @@ export const ProductForm = ({
             value={formik.values.tipo_tueste}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            className={inputClass("tipo_tueste")}
+            className={inputClass('tipo_tueste')}
           >
             {ROAST_TYPES.map((tipo) => (
               <option key={tipo} value={tipo}>
@@ -378,12 +364,11 @@ export const ProductForm = ({
             ))}
           </select>
 
-          {formik.touched.tipo_tueste &&
-            formik.errors.tipo_tueste && (
-              <p className="mt-1 text-xs text-red-600">
-                {formik.errors.tipo_tueste}
-              </p>
-            )}
+          {formik.touched.tipo_tueste && formik.errors.tipo_tueste && (
+            <p className="mt-1 text-xs text-red-600">
+              {formik.errors.tipo_tueste}
+            </p>
+          )}
         </div>
 
         <div>
@@ -402,20 +387,19 @@ export const ProductForm = ({
             value={formik.values.formato_gramos}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            className={inputClass("formato_gramos")}
+            className={inputClass('formato_gramos')}
           />
 
-          {formik.touched.formato_gramos &&
-            formik.errors.formato_gramos && (
-              <p className="mt-1 text-xs text-red-600">
-                {formik.errors.formato_gramos}
-              </p>
-            )}
+          {formik.touched.formato_gramos && formik.errors.formato_gramos && (
+            <p className="mt-1 text-xs text-red-600">
+              {formik.errors.formato_gramos}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Precio y stock */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label
             htmlFor="precio"
@@ -433,13 +417,11 @@ export const ProductForm = ({
             value={formik.values.precio}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            className={inputClass("precio")}
+            className={inputClass('precio')}
           />
 
           {formik.touched.precio && formik.errors.precio && (
-            <p className="mt-1 text-xs text-red-600">
-              {formik.errors.precio}
-            </p>
+            <p className="mt-1 text-xs text-red-600">{formik.errors.precio}</p>
           )}
         </div>
 
@@ -459,13 +441,11 @@ export const ProductForm = ({
             value={formik.values.stock}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            className={inputClass("stock")}
+            className={inputClass('stock')}
           />
 
           {formik.touched.stock && formik.errors.stock && (
-            <p className="mt-1 text-xs text-red-600">
-              {formik.errors.stock}
-            </p>
+            <p className="mt-1 text-xs text-red-600">{formik.errors.stock}</p>
           )}
         </div>
       </div>
@@ -487,7 +467,7 @@ export const ProductForm = ({
           value={formik.values.descripcion}
           onChange={formik.handleChange}
           onBlur={formik.handleBlur}
-          className={inputClass("descripcion")}
+          className={inputClass('descripcion')}
         />
 
         {formik.touched.descripcion && formik.errors.descripcion && (
@@ -511,15 +491,15 @@ export const ProductForm = ({
           name="notas_cata"
           type="text"
           placeholder="Ej. Chocolate, frutos rojos, caramelo"
-          value={formik.values.notas_cata.join(", ")}
+          value={formik.values.notas_cata.join(', ')}
           onChange={(event) => {
             void formik.setFieldValue(
-              "notas_cata",
-              event.target.value.split(","),
+              'notas_cata',
+              event.target.value.split(','),
             );
           }}
           onBlur={formik.handleBlur}
-          className={inputClass("notas_cata")}
+          className={inputClass('notas_cata')}
         />
 
         <p className="mt-1 text-xs text-[#927d6b]">
@@ -527,7 +507,7 @@ export const ProductForm = ({
         </p>
       </div>
 
-      {/* Disponibilidad */}
+      {/* Disponibilidad automática según el stock */}
       <label className="flex items-center gap-2 text-sm text-[#594333]">
         <input
           type="checkbox"
@@ -539,17 +519,17 @@ export const ProductForm = ({
         Producto disponible para la venta
       </label>
 
-      {/* Guardar */}
+      {/* Botón para guardar */}
       <button
         type="submit"
         disabled={formik.isSubmitting || isMutating}
         className="w-full cursor-pointer rounded-xl bg-[#5b3d2b] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#402a1e] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {formik.isSubmitting || isMutating
-          ? "Guardando..."
+          ? 'Guardando...'
           : isEditing
-            ? "Guardar cambios"
-            : "Añadir café al inventario"}
+            ? 'Guardar cambios'
+            : 'Añadir café al inventario'}
       </button>
     </form>
   );

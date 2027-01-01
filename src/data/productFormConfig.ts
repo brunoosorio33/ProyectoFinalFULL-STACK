@@ -1,26 +1,21 @@
-
-import * as Yup from "yup";
-import type { ProductFormValues } from "../types/product.types";
+import * as Yup from 'yup';
+import type { ProductFormValues } from '../types/product.types';
 
 // URLs de la API
 export const API_PRODUCTS_URL = import.meta.env.VITE_PRODUCTS_URL;
 export const API_AUTH_URL = import.meta.env.VITE_AUTH_URL;
 
 // Tipos de tueste
-export const ROAST_TYPES = [
-  "claro",
-  "medio",
-  "oscuro",
-] as const;
+export const ROAST_TYPES = ['claro', 'medio', 'oscuro'] as const;
 
 // Valores iniciales del formulario
 export const INITIAL_PRODUCT_VALUES: ProductFormValues = {
-  nombre: "",
-  descripcion: "",
-  imagen: "",
+  nombre: '',
+  descripcion: '',
+  imagen: '',
   precio: 0,
-  origen: "",
-  tipo_tueste: "medio",
+  origen: '',
+  tipo_tueste: 'medio',
   formato_gramos: 250,
   notas_cata: [],
   stock: 1,
@@ -31,48 +26,42 @@ export const INITIAL_PRODUCT_VALUES: ProductFormValues = {
 export const productValidationSchema = Yup.object({
   nombre: Yup.string()
     .trim()
-    .min(3, "El nombre debe tener al menos 3 caracteres")
-    .max(80, "El nombre no puede superar los 80 caracteres")
-    .required("El nombre es obligatorio"),
+    .min(3, 'El nombre debe tener al menos 3 caracteres')
+    .max(80, 'El nombre no puede superar los 80 caracteres')
+    .required('El nombre es obligatorio'),
 
   descripcion: Yup.string()
     .trim()
-    .min(10, "La descripción debe tener al menos 10 caracteres")
-    .max(300, "La descripción no puede superar los 300 caracteres")
-    .required("La descripción es obligatoria"),
+    .min(10, 'La descripción debe tener al menos 10 caracteres')
+    .max(300, 'La descripción no puede superar los 300 caracteres')
+    .required('La descripción es obligatoria'),
 
-  imagen: Yup.string()
-    .url("La imagen debe tener una URL válida")
-    .default(""),
+  imagen: Yup.string().url('La imagen debe tener una URL válida').default(''),
 
   precio: Yup.number()
-    .typeError("Introduce un precio válido")
-    .min(0, "El precio no puede ser negativo")
-    .required("El precio es obligatorio"),
+    .typeError('Introduce un precio válido')
+    .min(0, 'El precio no puede ser negativo')
+    .required('El precio es obligatorio'),
 
-  origen: Yup.string()
-    .trim()
-    .required("El origen es obligatorio"),
+  origen: Yup.string().trim().required('El origen es obligatorio'),
 
   tipo_tueste: Yup.string()
-    .oneOf([...ROAST_TYPES], "Selecciona un tipo de tueste")
-    .required("El tipo de tueste es obligatorio"),
+    .oneOf([...ROAST_TYPES], 'Selecciona un tipo de tueste')
+    .required('El tipo de tueste es obligatorio'),
 
   formato_gramos: Yup.number()
-    .typeError("Introduce un formato válido")
-    .integer("El formato debe ser un número entero")
-    .min(1, "El formato debe ser mayor que cero")
-    .required("El formato es obligatorio"),
+    .typeError('Introduce un formato válido')
+    .integer('El formato debe ser un número entero')
+    .min(1, 'El formato debe ser mayor que cero')
+    .required('El formato es obligatorio'),
 
-  notas_cata: Yup.array()
-    .of(Yup.string().trim().required())
-    .default([]),
+  notas_cata: Yup.array().of(Yup.string().trim().required()).default([]),
 
   stock: Yup.number()
-    .typeError("Introduce una cantidad válida")
-    .integer("El stock debe ser un número entero")
-    .min(0, "El stock no puede ser negativo")
-    .required("El stock es obligatorio"),
+    .typeError('Introduce una cantidad válida')
+    .integer('El stock debe ser un número entero')
+    .min(0, 'El stock no puede ser negativo')
+    .required('El stock es obligatorio'),
 
   disponible: Yup.boolean().required(),
 });
